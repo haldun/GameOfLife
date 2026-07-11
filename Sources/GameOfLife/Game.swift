@@ -5,7 +5,7 @@ let screenHeight: Int32 = 600
 let gridSize = 10
 let cellPadding = 1
 
-nonisolated struct Grid<T> {
+struct Grid<T> {
     private var data: [T]
     let width: Int
     let height: Int
@@ -17,18 +17,12 @@ nonisolated struct Grid<T> {
         data = Array(repeating: initialValue, count: width * height)
     }
 
-    subscript(x: Int, y: Int) -> T {
-        get {
-            precondition(x >= 0 && x < width && y >= 0 && y < height, "Index out of bounds.")
-            return data[y * width + x]
-        }
-        set {
-            precondition(x >= 0 && x < width && y >= 0 && y < height, "Index out of bounds.")
-            data[y * width + x] = newValue
-        }
+    @inline(__always) subscript(x: Int, y: Int) -> T {
+        get { data[y * width + x] }
+        set { data[y * width + x] = newValue }
     }
 
-    subscript(safe x: Int, y: Int) -> T? {
+    @inline(__always) subscript(safe x: Int, y: Int) -> T? {
         get {
             guard x >= 0 && x < width && y >= 0 && y < height else { return nil }
             return data[y * width + x]

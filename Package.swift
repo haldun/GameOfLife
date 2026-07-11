@@ -17,9 +17,6 @@ let package = Package(
         .executableTarget(
             name: "GameOfLife",
             dependencies: ["raylib"],
-            swiftSettings: [
-                .defaultIsolation(MainActor.self)
-            ],
             linkerSettings: [
                 .unsafeFlags(["-Xlinker", raylibStaticLib]),
                 .linkedFramework("Cocoa"),
