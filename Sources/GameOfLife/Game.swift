@@ -2,10 +2,11 @@ import raylib
 
 let screenWidth: Int32 = 800
 let screenHeight: Int32 = 600
-let gridSize = 10
+let gridSize: Int32 = 10
 let cellPadding = 1
+let updateInMilliseconds: Float = 20
 
-struct Grid<T> {
+struct Grid<T>: Sendable where T: Sendable {
     private var data: [T]
     let width: Int
     let height: Int
@@ -50,7 +51,7 @@ func main() {
     InitWindow(screenWidth, screenHeight, "Game of Life")
     SetTargetFPS(60)
 
-    var grid = Grid<Cell>(width: 80, height: 60, initialValue: .dead)
+    var grid = Grid<Cell>(width: 200, height: 150, initialValue: .dead)
 
     func randomizeGrid() {
         for i in grid.indices {
@@ -230,6 +231,9 @@ func main() {
     var isPaused = true
     var accumulator: Float = 0
 
+    let screenSize = min(screenWidth, screenHeight)
+    let cellSize = Int(screenSize) / min(grid.width, grid.height)
+
     while !WindowShouldClose() {
         let dt = GetFrameTime() * 1000.0
 
@@ -269,7 +273,7 @@ func main() {
         // Any live cell with two or three live neighbours lives on to the next generation.
         // Any live cell with more than three live neighbours dies, as if by overpopulation.
         // Any dead cell with exactly three live neighbours becomes a live cell, as if by reproduction.[3][4]: 3 
-        if accumulator >= 20 {
+        if accumulator >= updateInMilliseconds {
             if !isPaused {
                 var nextGrid = grid
                 for y in 0..<grid.height {
@@ -285,7 +289,7 @@ func main() {
                 }
                 grid = nextGrid
             }
-            accumulator -= 20
+            accumulator -= updateInMilliseconds
         }
 
         BeginDrawing()
@@ -293,11 +297,10 @@ func main() {
 
         for y in 0..<grid.height {
             for x in 0..<grid.width {
-                let cell = grid[x, y]
-                let color: Color = (cell == .alive) ? .green : .black
+                let color: Color = (grid[x, y] == .alive) ? .orange : .black
                 DrawRectangle(
-                    Int32(x * gridSize + cellPadding), Int32(y * gridSize + cellPadding),
-                    Int32(gridSize - cellPadding * 2), Int32(gridSize - cellPadding * 2),
+                    Int32(x * cellSize + cellPadding), Int32(y * cellSize + cellPadding),
+                    Int32(cellSize - cellPadding * 2), Int32(cellSize - cellPadding * 2),
                     color
                 )
             }
